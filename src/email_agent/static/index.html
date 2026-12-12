@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try {
+        document.querySelector('meta[name="color-scheme"]').content =
+          sessionStorage.getItem("color-scheme") ?? "light dark";
+      } catch {}
+    </script>
+    <title>Email Agent</title>
+    <link rel="stylesheet" href="/static/styles.css?v=8">
+  </head>
+  <body>
+    <div class="app-layout" id="app-layout">
+      <!-- Minimal ChatGPT-style Sidebar -->
+      <aside class="sidebar" id="sidebar" aria-label="Chat history">
+        <div class="sidebar-top">
+          <button
+            type="button"
+            id="close-sidebar-btn"
+            class="icon-btn"
+            aria-label="Close sidebar"
+            title="Close sidebar"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <path d="M9 3v18"></path>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="new-thread-btn"
+            class="icon-btn"
+            aria-label="New chat"
+            title="New chat"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="sidebar-scroll">
+          <div class="sidebar-group-label">Chats</div>
+          <nav id="thread-list" class="thread-list" aria-label="Conversations"></nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <button type="button" id="sidebar-account-btn" class="account-btn">
+            <span class="account-avatar" id="account-avatar" data-authenticated="false" aria-hidden="true">?</span>
+            <img
+              id="account-avatar-img"
+              class="account-avatar-img"
+              alt=""
+              width="32"
+              height="32"
+              referrerpolicy="no-referrer"
+              hidden
+            >
+            <span class="account-meta">
+              <span class="account-email" id="sidebar-email">Sign in</span>
+              <span class="account-sub" id="runtime-sub">Private session</span>
+            </span>
+          </button>
+
+          <nav class="sidebar-legal-links" aria-label="Legal policies">
+            <a href="/privacy">Privacy</a>
+            <span aria-hidden="true">·</span>
+            <a href="/cookies">Cookies</a>
+            <span aria-hidden="true">·</span>
+            <a href="/terms">Terms</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main ChatGPT-style Canvas -->
+      <main class="workspace" id="workspace" data-empty="true">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              id="open-sidebar-btn"
+              class="icon-btn"
+              aria-label="Open sidebar"
+              title="Open sidebar"
+              hidden
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <path d="M9 3v18"></path>
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              id="topbar-new-btn"
+              class="icon-btn"
+              aria-label="New chat"
+              title="New chat"
+              hidden
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+            </button>
+
+            <span class="brand-heading">Email Agent</span>
+          </div>
+
+          <div class="topbar-right">
+            <span id="live-status" class="visually-hidden" role="status" aria-live="polite"></span>
+
+            <button
+              type="button"
+              id="open-mailbox-btn"
+              class="pill-chip"
+              title="View inbox and sent emails"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+              <span>Emails</span>
+              <span id="sent-badge" class="count-pill" hidden>0</span>
+            </button>
+
+            <!-- Shown when signed out -->
+            <button type="button" id="open-login-btn" class="btn btn-solid btn-sm">
+              Sign in
+            </button>
+
+            <!-- Shown when signed in -->
+            <div id="signed-in-bar" class="signed-in-bar" hidden>
+              <button
+                type="button"
+                id="sync-gmail-btn"
+                class="btn btn-solid btn-sm"
+                title="Connect your live Gmail inbox and sent mail (RAM only)"
+                hidden
+              >
+                Sync Gmail
+              </button>
+              <span class="pill-chip" data-authenticated="true">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="signed-in-email">julie@example.com</span>
+              </span>
+              <button type="button" id="logout-btn" class="pill-chip">
+                Sign out
+              </button>
+            </div>
+
+            <button
+              type="button"
+              id="theme-toggle-btn"
+              class="icon-btn"
+              aria-label="Toggle color scheme"
+              title="Toggle theme"
+            >
+              <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+              </svg>
+              <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Scrollable Conversation Stream -->
+        <section class="chat-viewport" id="chat-viewport" aria-label="Conversation">
+          <div class="chat-column" id="chat-log"></div>
+        </section>
+
+        <!-- Bottom / Centered Stage -->
+        <div class="composer-stage">
+          <div class="stage-inner">
+            <div class="empty-hero" id="empty-hero">
+              <h1 class="hero-heading" id="hero-heading">What emails can I handle for you?</h1>
+              <p id="api-key-hint" class="hero-subnote" hidden></p>
+            </div>
+
+            <!-- Effortless Human-in-the-Loop Email Draft Card -->
+            <section
+              id="hitl-panel"
+              class="hitl-card"
+              aria-labelledby="hitl-heading"
+              hidden
+            >
+              <div class="hitl-card-head">
+                <div class="hitl-title-wrap">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m22 2-7 20-4-9-9-4Z"></path>
+                    <path d="M22 2 11 13"></path>
+                  </svg>
+                  <h2 id="hitl-heading">Review draft before sending</h2>
+                </div>
+                <span id="hitl-queue-badge" class="hitl-tag">Waiting for your approval</span>
+              </div>
+
+              <form
+                id="hitl-form"
+                action="/api/v1/chat/resume"
+                method="post"
+                aria-labelledby="hitl-heading"
+              >
+                <div class="hitl-fields">
+                  <div class="draft-row">
+                    <label for="hitl-to">To</label>
+                    <input
+                      type="email"
+                      id="hitl-to"
+                      name="to"
+                      required
+                      autocomplete="email"
+                      spellcheck="false"
+                    >
+                  </div>
+                  <div class="draft-row">
+                    <label for="hitl-subject">Subject</label>
+                    <input
+                      type="text"
+                      id="hitl-subject"
+                      name="subject"
+                      required
+                    >
+                  </div>
+                  <div class="draft-body-row">
+                    <label for="hitl-body" class="visually-hidden">Email message</label>
+                    <textarea
+                      id="hitl-body"
+                      name="body"
+                      rows="4"
+                      required
+                    ></textarea>
+                  </div>
+                </div>
+
+                <!-- Inline "Ask AI to revise" bar (toggled smoothly without popups) -->
+                <div id="hitl-revise-bar" class="hitl-revise-bar" hidden>
+                  <label for="hitl-revise-input" class="visually-hidden">Tell AI what to change</label>
+                  <input
+                    type="text"
+                    id="hitl-revise-input"
+                    placeholder="Tell AI what to change (e.g. Make it shorter, or suggest Thursday at 2pm)…"
+                  >
+                  <button type="button" id="hitl-revise-send-btn" class="btn btn-solid btn-sm">
+                    Rewrite
+                  </button>
+                </div>
+
+                <div class="hitl-footer">
+                  <div class="hitl-footer-left">
+                    <button type="button" id="hitl-discard-btn" class="btn btn-ghost">
+                      Discard
+                    </button>
+                    <button type="button" id="hitl-revise-toggle-btn" class="btn btn-ghost">
+                      Ask AI to change
+                    </button>
+                  </div>
+                  <div class="hitl-footer-right">
+                    <button type="button" id="hitl-reset-btn" class="btn btn-ghost" hidden>
+                      Undo edits
+                    </button>
+                    <button type="submit" id="hitl-approve-btn" class="btn btn-solid">
+                      Approve &amp; send
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </section>
+
+            <!-- Floating Pill Composer -->
+            <form
+              id="chat-form"
+              action="/api/v1/chat"
+              method="post"
+              aria-labelledby="composer-label"
+              class="composer-pill"
+            >
+              <label id="composer-label" for="chat-input" class="visually-hidden">
+                Tell Email Agent what to do
+              </label>
+              <textarea
+                id="chat-input"
+                name="message"
+                rows="1"
+                required
+                placeholder="Ask me to check your inbox, reply to someone, or draft an email…"
+              ></textarea>
+              <button
+                type="submit"
+                id="send-btn"
+                class="send-circle-btn"
+                aria-label="Send message"
+                title="Send"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 19V5"></path>
+                  <path d="m5 12 7-7 7 7"></path>
+                </svg>
+              </button>
+            </form>
+
+            <!-- Simple Everyday Suggestion Chips -->
+            <div class="starter-chips" id="starter-chips">
+              <button
+                type="button"
+                class="starter-chip google-chip"
+                id="starter-google-chip"
+              >
+                <svg width="14" height="14" viewBox="0 0 48 48" aria-hidden="true">
+                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                  <path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24.01 24.01 0 0 0 0 21.56l7.98-6.19z"/>
+                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+                <span>Continue with Google</span>
+              </button>
+              <button
+                type="button"
+                class="starter-chip prompt-chip"
+                data-prompt="Check my inbox and summarize recent emails"
+              >
+                Summarize my inbox
+              </button>
+              <button
+                type="button"
+                class="starter-chip prompt-chip"
+                data-prompt="Reply to Jane and tell her Tuesday at 10am sounds great for coffee"
+              >
+                Reply to Jane about coffee
+              </button>
+              <button
+                type="button"
+                class="starter-chip prompt-chip"
+                data-prompt="Draft a friendly follow-up email to alex@company.com about our project timeline"
+              >
+                Draft a follow-up email
+              </button>
+            </div>
+
+            <p class="composer-caption">
+              Nothing is sent until you approve it ·
+              <a href="/privacy">Privacy</a> ·
+              <a href="/cookies">Cookie Policy</a> ·
+              <a href="/terms">Terms</a>
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Clean Sign In Modal -->
+    <dialog id="login-dialog" closedby="any" aria-labelledby="login-dialog-title">
+      <div class="dialog-head-row">
+        <h1 id="login-dialog-title" class="dialog-title">Sign in</h1>
+        <form method="dialog">
+          <button type="submit" value="close" class="icon-btn" aria-label="Close sign in">
+            ✕
+          </button>
+        </form>
+      </div>
+      <p class="dialog-desc">
+        Sign in to start automating your emails. Every outbound email pauses for your approval.
+      </p>
+
+      <div class="google-auth-section">
+        <button type="button" id="google-oauth-btn" class="google-signin-btn">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24.01 24.01 0 0 0 0 21.56l7.98-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div id="google-gis-slot" class="google-gis-slot" hidden></div>
+
+        <div id="google-setup-box" class="google-setup-box" hidden>
+          <p class="setup-title">
+            1-Time Setup: Create a free Web Client ID in
+            <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Credentials</a>
+            with:
+          </p>
+          <div class="copy-row">
+            <span class="copy-label">JS Origin</span>
+            <code id="gis-origin-code">http://localhost:8000</code>
+            <span class="copy">
+              <button
+                type="button"
+                class="copy-button link-btn"
+                command="--copy"
+                commandfor="gis-origin-code"
+                aria-label="Copy Authorized JavaScript Origin"
+              >
+                Copy
+              </button>
+              <span class="copy-tip" role="status"></span>
+            </span>
+          </div>
+          <div class="copy-row">
+            <span class="copy-label">Redirect URI</span>
+            <code id="oauth-redirect-code">http://localhost:8000/api/v1/auth/google/callback</code>
+            <span class="copy">
+              <button
+                type="button"
+                class="copy-button link-btn"
+                command="--copy"
+                commandfor="oauth-redirect-code"
+                aria-label="Copy Authorized Redirect URI"
+              >
+                Copy
+              </button>
+              <span class="copy-tip" role="status"></span>
+            </span>
+          </div>
+          <div class="setup-paste-group">
+            <label for="setup-google-cid" class="visually-hidden">Google Client ID</label>
+            <input
+              type="text"
+              id="setup-google-cid"
+              spellcheck="false"
+              placeholder="Paste Client ID (xxxx.apps.googleusercontent.com)"
+            >
+            <label for="setup-google-csec" class="visually-hidden">Google Client Secret (optional)</label>
+            <input
+              type="password"
+              id="setup-google-csec"
+              placeholder="Client Secret (optional — enables redirect &amp; Gmail)"
+            >
+            <button type="button" id="save-google-setup-btn" class="btn btn-solid btn-sm">
+              Activate Google Sign-In
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-divider"><span>or</span></div>
+
+      <div class="auth-mode-tabs" role="tablist" aria-label="Authentication mode">
+        <button
+          type="button"
+          id="tab-signin-btn"
+          class="auth-tab"
+          role="tab"
+          aria-selected="true"
+        >
+          Sign in
+        </button>
+        <button
+          type="button"
+          id="tab-signup-btn"
+          class="auth-tab"
+          role="tab"
+          aria-selected="false"
+        >
+          Create account
+        </button>
+      </div>
+
+      <form id="login-form" action="/api/v1/auth/login" method="post">
+        <div class="modal-field" id="signup-name-field" hidden>
+          <label for="login-name">Full name</label>
+          <input
+            type="text"
+            id="login-name"
+            name="name"
+            autocomplete="name"
+            placeholder="Your name"
+          >
+        </div>
+
+        <div class="modal-field">
+          <div class="label-row">
+            <label for="login-email">Email</label>
+            <button type="button" id="fill-demo-creds-btn" class="link-btn">
+              Try demo account
+            </button>
+          </div>
+          <input
+            type="email"
+            id="login-email"
+            name="email"
+            required
+            autocomplete="username"
+            spellcheck="false"
+            enterkeyhint="next"
+            placeholder="you@example.com"
+          >
+        </div>
+
+        <div class="modal-field">
+          <div class="label-row">
+            <label for="login-password">Password</label>
+            <button
+              type="button"
+              id="toggle-login-password"
+              class="link-btn"
+              aria-pressed="false"
+            >
+              Show
+            </button>
+          </div>
+          <input
+            type="password"
+            id="login-password"
+            name="password"
+            required
+            minlength="6"
+            autocomplete="current-password"
+            enterkeyhint="done"
+            placeholder="Password"
+          >
+        </div>
+
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+
+        <p class="consent-note">
+          By continuing, you agree to our
+          <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>,
+          <a href="/cookies" target="_blank" rel="noopener">Zero-Cookie Policy</a>, and
+          <a href="/terms" target="_blank" rel="noopener">Terms</a>.
+        </p>
+
+        <div class="dialog-actions">
+          <button type="button" id="cancel-login-btn" class="btn btn-ghost">
+            Cancel
+          </button>
+          <button type="submit" id="submit-login-btn" class="btn btn-solid">
+            Sign in
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Clean Emails (Inbox & Sent) Modal -->
+    <dialog id="mailbox-dialog" closedby="any" aria-labelledby="mailbox-dialog-title">
+      <div class="dialog-head-row">
+        <h1 id="mailbox-dialog-title" class="dialog-title">Emails</h1>
+        <form method="dialog">
+          <button type="submit" value="close" class="icon-btn" aria-label="Close emails">
+            ✕
+          </button>
+        </form>
+      </div>
+      <p class="dialog-desc" id="mailbox-owner-desc">
+        Your recent inbox and approved sent messages.
+      </p>
+      <div id="gmail-sync-banner" class="gmail-sync-banner" hidden>
+        <p class="gmail-sync-copy">
+          Currently viewing the demo sandbox inbox. Connect Gmail to load your real emails (kept in RAM only).
+        </p>
+        <button type="button" id="mailbox-sync-gmail-btn" class="btn btn-solid btn-sm">
+          Sync real Gmail
+        </button>
+      </div>
+      <p id="mailbox-sync-error" class="form-error" role="alert" hidden></p>
+      <div class="mailbox-modal-body">
+        <section aria-labelledby="sent-heading" class="mailbox-group">
+          <div class="mailbox-group-head">
+            <h2 id="sent-heading">Sent (<span id="sent-count">0</span>)</h2>
+            <button type="button" id="refresh-mailbox-btn" class="link-btn">Refresh</button>
+          </div>
+          <div id="sent-list" class="mail-list"></div>
+        </section>
+
+        <section aria-labelledby="inbox-heading" class="mailbox-group">
+          <h2 id="inbox-heading">Inbox (<span id="inbox-count">0</span>)</h2>
+          <div id="inbox-list" class="mail-list"></div>
+        </section>
+      </div>
+    </dialog>
+
+    <script type="module" src="/static/app.js?v=8"></script>
+  </body>
+</html>

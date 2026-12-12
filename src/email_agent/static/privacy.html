@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Privacy Policy, Cookie Policy &amp; Legal Compliance — Email Agent</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body class="legal-body">
+    <div class="legal-container">
+      <header class="legal-header">
+        <a href="/" class="pill-chip legal-back-link">← Back to Email Agent</a>
+        <div class="legal-badges">
+          <span class="pill-chip" id="badge-zero-cookies">Zero Cookies Verified</span>
+          <span class="pill-chip" id="badge-ram-mode">RAM-Only Ephemeral Mode</span>
+        </div>
+      </header>
+
+      <main class="legal-article">
+        <h1>Privacy Policy, Zero-Cookie Policy &amp; Terms of Use</h1>
+        <p class="legal-meta">
+          Effective Date: <strong id="legal-effective-date">11 December 2026</strong> ·
+          Operator: <strong id="legal-operator-name">[Operator / Company Name]</strong> ·
+          Governing Jurisdiction: <strong id="legal-jurisdiction">[Governing Jurisdiction]</strong>
+        </p>
+
+        <nav class="legal-toc" aria-label="Legal sections">
+          <a href="#privacy-policy">1. Privacy &amp; Zero-Data-Collection</a>
+          <a href="#cookie-policy">2. Zero-Cookie Policy</a>
+          <a href="#email-protocols">3. Email Protocols &amp; Credential Security</a>
+          <a href="#ai-processing">4. AI Sub-Processors &amp; Human-in-the-Loop</a>
+          <a href="#google-limited-use">5. Google API Limited Use</a>
+          <a href="#data-rights">6. Global Data Protection Rights</a>
+          <a href="#terms-of-use">7. Acceptable Use &amp; Cyber Law Compliance</a>
+          <a href="#grievance-contact">8. Contact &amp; Grievance Redressal</a>
+        </nav>
+
+        <section id="privacy-policy" class="legal-section">
+          <h2>1. Privacy-by-Design &amp; Zero-Data-Collection Policy</h2>
+          <p>
+            Email Agent is engineered on strict <strong>Data Minimization</strong> and
+            <strong>Privacy-by-Default</strong> principles. We do not collect, harvest, profile,
+            monetize, rent, or sell your personal data, email messages, contact lists, or credentials.
+          </p>
+          <ul>
+            <li>
+              <strong>No Permanent Storage of Emails or Chats:</strong> By default, conversation
+              checkpoints, mail connection parameters, and mailbox buffers exist exclusively in
+              <strong>volatile server memory (RAM)</strong> and are never written to persistent disk
+              databases or server logs.
+            </li>
+            <li>
+              <strong>Zero Telemetry &amp; Analytics:</strong> This application embeds zero third-party
+              analytics scripts, advertising SDKs, tracking pixels, session recorders, or browser
+              fingerprinting libraries.
+            </li>
+            <li>
+              <strong>Instant User-Controlled Erasure:</strong> Closing your browser tab, signing out,
+              or clicking <em>Purge Data</em> immediately destroys active session tokens and purges
+              volatile mailbox connections, tokens, and conversation states from memory.
+            </li>
+          </ul>
+        </section>
+
+        <section id="cookie-policy" class="legal-section">
+          <h2>2. Cookie Collection Policy (Strict Zero-Cookie Architecture)</h2>
+          <p>
+            In compliance with the EU ePrivacy Directive (2002/58/EC as amended by 2009/136/EC),
+            UK Privacy and Electronic Communications Regulations (PECR), GDPR, and CCPA/CPRA, we
+            provide complete transparency regarding browser storage:
+          </p>
+          <ul>
+            <li>
+              <strong>Zero HTTP Cookies Collected or Set:</strong> Our server never transmits
+              <code>Set-Cookie</code> headers. We use <strong>zero</strong> tracking cookies,
+              <strong>zero</strong> advertising cookies, <strong>zero</strong> analytics cookies, and
+              <strong>zero</strong> persistent authentication cookies. You can verify at any time in
+              your browser developer tools that <code>document.cookie</code> is completely empty.
+            </li>
+            <li>
+              <strong>Ephemeral Tab-Scoped Session Memory:</strong> When you sign in, a short-lived,
+              cryptographically signed Bearer token is held solely in volatile tab-scoped
+              <code>sessionStorage</code> (exempt under ePrivacy strict-necessity criteria as
+              user-requested authentication transport) and is automatically destroyed the moment you
+              close the browser tab or sign out (reinforced via the W3C
+              <code>Clear-Site-Data: "cookies", "storage", "cache"</code> response header).
+            </li>
+          </ul>
+        </section>
+
+        <section id="email-protocols" class="legal-section">
+          <h2>3. Email Protocols &amp; Credential Security (IMAP4, POP3, SMTP, JMAP, OAuth 2.0)</h2>
+          <p>
+            Email Agent supports open, standards-based email protocols so you retain full sovereignty
+            over your mail provider:
+          </p>
+          <ul>
+            <li>
+              <strong>Supported Protocols:</strong> IMAP4 over Implicit TLS (Port 993) and explicit
+              <code>STARTTLS</code> (Port 143); POP3 over Implicit TLS (Port 995) and explicit
+              <code>STLS</code> (Port 110); SMTP Submission with <code>STARTTLS</code> (Port 587) and
+              Implicit TLS (Port 465); JMAP over HTTPS (RFC 8620 / RFC 8621); and Google OAuth 2.0 /
+              Gmail REST API.
+            </li>
+            <li>
+              <strong>Transport Encryption &amp; Non-Destructive Read Access:</strong> Connections
+              enforce TLS 1.2 or higher. IMAP4 reads open your inbox in <code>READ-ONLY</code> mode
+              using <code>BODY.PEEK[]</code> (never altering your unread flags), and POP3 reads issue
+              <code>RSET</code> prior to disconnect (never deleting messages from your mail server).
+            </li>
+            <li>
+              <strong>Strict Credential Isolation:</strong> Mail passwords, app passwords, and OAuth
+              tokens are never written to disk, never logged, and are <strong>never</strong> injected
+              into AI/LLM system prompts or model context windows.
+            </li>
+          </ul>
+        </section>
+
+        <section id="ai-processing" class="legal-section">
+          <h2>4. AI Sub-Processors &amp; Mandatory Human-in-the-Loop Safeguard</h2>
+          <ul>
+            <li>
+              <strong>Transient Inference Only:</strong> When you select a live AI model (such as
+              Google Gemini API or Groq API), the text of your prompt and relevant tool output (e.g.,
+              recent inbox snippets you ask the assistant to summarize) are transmitted over HTTPS to
+              that selected AI provider solely to generate your requested reply. You may also switch
+              to <em>Demo</em> mode at any time for 100% local execution with zero external API calls.
+            </li>
+            <li>
+              <strong>Mandatory Human Approval Before Sending:</strong> Autonomous email transmission
+              is technically blocked at the graph execution layer
+              (<code>HumanInTheLoopMiddleware</code>). Every outbound <code>send_email</code> call
+              pauses execution and displays the exact recipient, subject, and body for your explicit
+              human approval, modification, or rejection. No email is ever sent without your direct
+              affirmative action.
+            </li>
+          </ul>
+        </section>
+
+        <section id="google-limited-use" class="legal-section">
+          <h2>5. Google API Services User Data Policy (Limited Use Disclosure)</h2>
+          <p>
+            Email Agent's use and transfer to any other app of information received from Google APIs
+            adheres strictly to the
+            <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">
+              Google API Services User Data Policy
+            </a>, including the Limited Use requirements:
+          </p>
+          <ul>
+            <li>Google user data is accessed solely to authenticate your identity and, only where you explicitly grant Gmail scopes, to read or send emails at your direct command.</li>
+            <li>Google user data is never sold, never used for personalized or retargeted advertising, never shared with data brokers, and never used to train generalized artificial intelligence or machine learning models.</li>
+            <li>Human personnel of the operator never read your Google user data.</li>
+          </ul>
+        </section>
+
+        <section id="data-rights" class="legal-section">
+          <h2>6. Global Data Protection Rights (GDPR, UK GDPR, CCPA/CPRA, India DPDP Act 2023)</h2>
+          <p>
+            Regardless of your residency, we extend the highest tier of statutory privacy rights to
+            every user:
+          </p>
+          <ul>
+            <li>
+              <strong>EU / EEA &amp; UK (GDPR / UK GDPR):</strong> Processing occurs strictly upon your
+              explicit request and consent (Art. 6(1)(a) &amp; Art. 6(1)(b)). Because no personal email
+              content is retained after your session ends, rights of Access, Rectification,
+              Restriction, Portability, and Erasure ("Right to be Forgotten", Art. 17) can be
+              exercised instantaneously at any time via the in-app <strong>Purge Data</strong> control
+              or by contacting us.
+            </li>
+            <li>
+              <strong>California &amp; US State Privacy Laws (CCPA / CPRA):</strong> We do not "sell"
+              or "share" personal information as defined under Cal. Civ. Code § 1798.140, nor do we
+              retain sensitive personal information beyond active user-initiated sessions.
+            </li>
+            <li>
+              <strong>India Digital Personal Data Protection Act, 2023 (DPDP Act) &amp; IT Rules:</strong>
+              Acting under Data Principal consent, volatile session data is erased immediately upon
+              withdrawal of consent or session termination. Grievance redressal details are provided
+              in Section 8 below.
+            </li>
+          </ul>
+        </section>
+
+        <section id="terms-of-use" class="legal-section">
+          <h2>7. Terms of Use, Acceptable Use &amp; Cyber Law Compliance</h2>
+          <p>
+            By accessing or using Email Agent, you represent that you are at least
+            <span id="legal-min-age">18</span> years of age (or the age of legal majority in your
+            jurisdiction) and agree to comply with all applicable cybercrime, electronic
+            communications, and anti-spam laws—including the US CAN-SPAM Act, Canadian Anti-Spam
+            Legislation (CASL), US Computer Fraud and Abuse Act (CFAA), UK Computer Misuse Act 1990,
+            EU Directive 2013/40/EU, and India Information Technology Act, 2000 (including Sections
+            43, 66, 66C, and 66D):
+          </p>
+          <ul>
+            <li>
+              <strong>Authorized Mailbox Ownership Only:</strong> You may only connect or authenticate
+              email accounts that you lawfully own or have explicit written authorization to access.
+              Unauthorized credential testing or mailbox access is strictly prohibited.
+            </li>
+            <li>
+              <strong>Zero Tolerance for Spam, Phishing &amp; Abuse:</strong> You must not use this
+              service to compose or transmit unsolicited commercial/bulk email (spam), phishing lures,
+              forged/spoofed sender headers, malware, extortion, harassment, defamatory material, or
+              any unlawful content.
+            </li>
+            <li>
+              <strong>User Responsibility for Approved Messages:</strong> Because every outbound email
+              requires your explicit human inspection and approval prior to transmission, you act as
+              the sole legal sender and author of all messages transmitted from your account and
+              are responsible for verifying AI-drafted content for accuracy before approving delivery.
+            </li>
+            <li>
+              <strong>Disclaimer of Warranties &amp; Limitation of Liability:</strong> AI-generated
+              summaries and drafts may contain inaccuracies. The software and service are provided
+              <em>"AS IS"</em> and <em>"AS AVAILABLE"</em> without warranties of any kind, express or
+              implied. To the maximum extent permitted by applicable law, the operator shall not be
+              liable for indirect, incidental, consequential, or punitive damages arising from your
+              use of AI-generated drafts or third-party mail/AI providers.
+            </li>
+          </ul>
+        </section>
+
+        <section id="grievance-contact" class="legal-section">
+          <h2>8. Operator Identification, Privacy Contact &amp; Grievance Officer</h2>
+          <p class="helper-note">
+            <em>Deployer Note: Configure <code>EMAIL_AGENT_OPERATOR_NAME</code>,
+            <code>EMAIL_AGENT_OPERATOR_ADDRESS</code>, <code>EMAIL_AGENT_CONTACT_EMAIL</code>,
+            <code>EMAIL_AGENT_GRIEVANCE_OFFICER</code>, <code>EMAIL_AGENT_GRIEVANCE_EMAIL</code>, and
+            <code>EMAIL_AGENT_JURISDICTION</code> in your <code>.env</code> file before public commercial deployment.</em>
+          </p>
+          <dl class="legal-contact-grid">
+            <dt>Operator / Data Fiduciary</dt>
+            <dd id="contact-operator">[Operator / Company Name]</dd>
+            <dt>Registered Address</dt>
+            <dd id="contact-address">[Registered postal address]</dd>
+            <dt>Privacy &amp; DPO Contact</dt>
+            <dd id="contact-email">[privacy@your-domain.example]</dd>
+            <dt>Grievance Officer (IT Act / DPDP Act)</dt>
+            <dd id="contact-grievance">[Grievance Officer name] — <span id="contact-grievance-email">[grievance@your-domain.example]</span></dd>
+          </dl>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/static/legal.js"></script>
+  </body>
+</html>

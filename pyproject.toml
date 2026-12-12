@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "email-agent"
+version = "0.1.0"
+description = "Autonomous LangChain v1 + LangGraph Email Agent with Human-in-the-Loop approval, zero-cookie privacy, and multi-protocol mail sync"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+keywords = ["langchain", "langgraph", "email-agent", "human-in-the-loop", "ai-agent", "fastapi", "gemini", "groq"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: FastAPI",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Communications :: Email",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "fastapi>=0.115.0",
+    "google-auth>=2.35.0",
+    "httpx>=0.27.0",
+    "langchain>=1.0.0",
+    "langchain-google-genai>=2.0.0",
+    "langchain-groq>=0.2.0",
+    "langchain-openai>=1.0.0",
+    "langgraph>=1.0.0",
+    "langgraph-checkpoint-sqlite>=2.0.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "python-dotenv>=1.0.1",
+    "requests>=2.32.0",
+    "uvicorn[standard]>=0.32.0",
+]
+
+[project.optional-dependencies]
+anthropic = ["langchain-anthropic>=1.0.0"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27.0",
+    "langgraph-cli[inmem]>=0.1.70",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.8.0",
+]
+
+[project.scripts]
+email-agent = "email_agent.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/email_agent"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
