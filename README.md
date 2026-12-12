@@ -7,6 +7,8 @@ A privacy-first, stateful **LangChain v1 + LangGraph** autonomous email assistan
 [![LangGraph](https://img.shields.io/badge/LangGraph-Stateful%20HITL-FF6F00.svg)](https://langchain-ai.github.io/langgraph/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+![Autonomous Email Agent Web UI](docs/assets/ui-preview.png)
+
 ---
 
 ## Key Capabilities
@@ -49,6 +51,7 @@ flowchart LR
 ```text
 email_agent/
 ├── .github/workflows/ci.yml        # Automated Ruff lint, Pytest & wheel build CI
+├── docs/assets/ui-preview.png      # Web UI hero preview screenshot
 ├── pyproject.toml                  # Package metadata, dependencies, CLI script, pytest & ruff config
 ├── uv.lock                         # Reproducible dependency lockfile
 ├── langgraph.json                  # LangGraph CLI / Studio / Cloud graph descriptor
